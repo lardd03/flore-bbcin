@@ -70,15 +70,23 @@
 
 @media (max-width: 600px) {
   .nav-container {
-    padding: 4px;
-    width: 90vw;
-    justify-content: center;
-    gap: 2px;
+    padding: 8px 12px;
+    width: 85vw;
+    justify-content: space-around;
+    gap: 0;
+    
+    /* Stronger glassmorphism effect */
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
   }
   
   .nav-link {
-    padding: 0.6rem 0.8rem;
-    font-size: 0.8rem;
+    padding: 0.8rem 1rem;
+    font-size: 1rem; /* Easier to read */
+    font-weight: 600;
   }
 }
 </style>

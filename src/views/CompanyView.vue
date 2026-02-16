@@ -26,25 +26,35 @@
      
       
       <div class="collage-container">
-        <div v-for="(img, index) in images" :key="index" 
+        <div v-for="(item, index) in items" :key="index" 
              class="photo-card"
              ref="photoRefs"
              @mouseenter="pauseFloat(index)"
              @mouseleave="resumeFloat(index)"
-             @click="openModal(img.src)">
+             @click="openModal(item)">
           <div class="photo-inner">
-            <img :src="img.src" :alt="'Photo ' + index" />
+            <video v-if="item.type === 'video'" 
+                   :src="item.src" 
+                   autoplay loop muted playsinline 
+                   class="media-content">
+            </video>
+            <img v-else :src="item.src" :alt="'Photo ' + index" class="media-content" />
             <div class="glow-overlay"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Image Modal -->
-    <div v-if="selectedImage" class="modal-overlay" @click="closeModal">
+    <!-- Media Modal -->
+    <div v-if="selectedItem" class="modal-overlay" @click="closeModal">
       <div class="modal-content" @click.stop>
         <button class="close-btn" @click="closeModal">&times;</button>
-        <img :src="selectedImage" alt="Full view" />
+        <video v-if="selectedItem.type === 'video'" 
+               :src="selectedItem.src" 
+               controls autoplay 
+               class="modal-media">
+        </video>
+        <img v-else :src="selectedItem.src" alt="Full view" class="modal-media" />
       </div>
     </div>
   </div>
@@ -64,16 +74,18 @@ import img6 from '../assets/images/Captura de pantalla 2026-02-16 125909.png';
 import img7 from '../assets/images/Captura de pantalla 2026-02-16 125951.png';
 import img8 from '../assets/images/Captura de pantalla 2026-02-16 130020.png';
 import img9 from '../assets/images/Captura de pantalla 2026-02-16 130049.png';
+import gatitoVideo from '../assets/images/gatito.mp4';
 
-const images = ref([
-  { src: img1 }, { src: img2 }, { src: img3 },
-  { src: img4 }, { src: img5 }, { src: img6 },
-  { src: img7 }, { src: img8 }, { src: img9 }
+const items = ref([
+  { src: gatitoVideo, type: 'video' },
+  { src: img1, type: 'image' }, { src: img2, type: 'image' }, { src: img3, type: 'image' },
+  { src: img4, type: 'image' }, { src: img5, type: 'image' }, { src: img6, type: 'image' },
+  { src: img7, type: 'image' }, { src: img8, type: 'image' }, { src: img9, type: 'image' }
 ]);
 
 const stars = ref([]);
 const photoRefs = ref([]);
-const selectedImage = ref(null);
+const selectedItem = ref(null);
 
 // Grid positions fallback/randomizer limits
 // spread images across the screen
@@ -137,12 +149,12 @@ const resumeFloat = (index) => {
   gsap.to(photoRefs.value[index], { scale: 1, zIndex: 1, duration: 0.3, ease: 'power2.out' });
 };
 
-const openModal = (src) => {
-    selectedImage.value = src;
+const openModal = (item) => {
+    selectedItem.value = item;
 };
 
 const closeModal = () => {
-    selectedImage.value = null;
+    selectedItem.value = null;
 };
 
 onUnmounted(() => {
@@ -153,11 +165,12 @@ onUnmounted(() => {
 <style scoped>
 .company-view {
   position: relative;
-  width: 100vw;
-  min-height: 100vh;
+  width: 100%;
+  min-height: 100dvh;
   margin-top: -70px; /* Adjust based on navbar */
   padding-top: 80px;
-  overflow-x: hidden;
+  padding-bottom: 60px; /* Moderate bottom margin */
+  /* overflow-x: hidden; Removed to prevent double scrollbar */
   background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
   color: white;
   display: flex;
@@ -255,7 +268,7 @@ onUnmounted(() => {
   aspect-ratio: 1;
 }
 
-img {
+.media-content {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -277,7 +290,7 @@ img {
   opacity: 1;
 }
 
-.photo-card:hover img {
+.photo-card:hover .media-content {
   transform: scale(1.05);
 }
 
@@ -304,7 +317,7 @@ img {
   animation: scaleIn 0.3s ease;
 }
 
-.modal-content img {
+.modal-media {
   width: auto;
   height: auto;
   max-width: 100%;
